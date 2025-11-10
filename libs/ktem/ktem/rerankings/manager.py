@@ -42,14 +42,18 @@ class RerankingManager:
             items = sess.execute(stmt)
 
             for (item,) in items:
-                self._models[item.name] = deserialize(item.spec, safe=False)
-                self._info[item.name] = {
-                    "name": item.name,
-                    "spec": item.spec,
-                    "default": item.default,
-                }
-                if item.default:
-                    self._default = item.name
+                try:
+                    self._models[item.name] = deserialize(item.spec, safe=False)
+                    self._info[item.name] = {
+                        "name": item.name,
+                        "spec": item.spec,
+                        "default": item.default,
+                    }
+                    if item.default:
+                        self._default = item.name
+                except (ImportError, ModuleNotFoundError) as e:
+                    print(f"⚠️  Skipping reranking '{item.name}': {e}")
+                    continue
 
     def load_vendors(self):
         from kotaemon.rerankings import (
